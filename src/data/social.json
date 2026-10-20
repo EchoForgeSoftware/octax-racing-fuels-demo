@@ -1,0 +1,71 @@
+{
+  "hashtags": "#octaperformance #fueltheaddiction #racefuel #ethanol #methanol #octanebooster #dieselperformance #motorsportsa #dragracingsa #carsofsouthafrica #eastrand #boksburg",
+  "posts": [
+    {
+      "id": "octa-range",
+      "title": "The OCTA range",
+      "note": "Post this first and pin it to the top of the profile.",
+      "images": ["octa-range-square.png"],
+      "caption": "The OCTA range: OCTA-X ethanol 95%, OCTA-M methanol 99.9%, OCTA-BOOST, OCTA-SHOT and OCTA-TORQUE. Batch-traced, with technical data sheets online. Order at octa-boost.com or call +27 64 507 3615."
+    },
+    {
+      "id": "octa-x-95-ethanol",
+      "title": "OCTA-X Ethanol 95%",
+      "images": ["octa-x-95-ethanol-portrait.png", "octa-x-95-ethanol-square.png"],
+      "caption": "OCTA-X: at least 95% ethanol for ethanol-fuelled builds. Alcohol fuel carries its own oxygen and cools the intake charge, which is why ethanol builds can run more timing and boost. 25 L and 210 L. Run it only in a fuel system rated for alcohol. Data sheet and orders: octa-boost.com"
+    },
+    {
+      "id": "octa-m-methanol",
+      "title": "OCTA-M Methanol 99.9%",
+      "images": ["octa-m-methanol-portrait.png", "octa-m-methanol-square.png"],
+      "caption": "OCTA-M: 99.9% methanol for methanol-burning engines. Low water, batch number on every pack. 25 L and 210 L. Handle with gloves, eye protection and a respirator. octa-boost.com"
+    },
+    {
+      "id": "octa-boost",
+      "title": "OCTA-BOOST",
+      "images": ["octa-boost-portrait.png", "octa-boost-square.png"],
+      "caption": "More octane from 95 pump fuel. One 5 L can of OCTA-BOOST treats 15 to 30 L of 95 octane petrol: pick your mix from the table. Re-check your tune when you change the mix. octa-boost.com"
+    },
+    {
+      "id": "octa-shot",
+      "title": "OCTA-SHOT",
+      "images": ["octa-shot-portrait.png", "octa-shot-square.png"],
+      "caption": "A shot of octane in a 500 mL bottle. One bottle treats 50 to 250 L of unleaded petrol and helps it burn cleaner. octa-boost.com"
+    },
+    {
+      "id": "octa-torque",
+      "title": "OCTA-TORQUE",
+      "images": ["octa-torque-portrait.png", "octa-torque-square.png"],
+      "caption": "Cleaner injectors. Smoother, stronger diesel. One 500 mL bottle of OCTA-TORQUE treats 100 L of diesel (0.5%). For all diesel fuel injection systems. octa-boost.com"
+    },
+    {
+      "id": "agents",
+      "title": "Become an agent",
+      "note": "Once a month. Use the range picture.",
+      "images": [],
+      "caption": "Workshop, tuner or fuel reseller? Sell OCTA in your area. Apply online at octa-boost.com/agents"
+    }
+  ],
+  "setup": [
+    "Profile picture: the OCTA logo (save it from the top of this page).",
+    "Instagram bio: copy the bio below. Link: octa-boost.com/shop/",
+    "Facebook page: same text under About. Category: Automotive parts store. Phone +27 64 507 3615, email info@octa-boost.com, website octa-boost.com.",
+    "Only brand colours: black, cream, lime green and red. No photos showing other brands.",
+    "Story highlights: Shop, Data sheets, Agents, Delivery, Batches."
+  ],
+  "bio": "Performance ethanol, methanol & fuel additives 🇿🇦\nBoksburg, Gauteng · Collect or local delivery\n📞 +27 64 507 3615\n👇 Shop & data sheets",
+  "rhythm": [
+    "Week 1: the range post first, then one product a day.",
+    "After that: 3 posts a week (Tue, Thu, Sat around 18:00).",
+    "Mix product pictures with real photos: packs being filled, orders ready to collect, cars at the track (ask permission first).",
+    "Stories when stock arrives or at race days. Reply to messages within a day."
+  ],
+  "rules": [
+    "Only claim what is on the labels, brochures and data sheets. No kW promises, no \"best in SA\", no naming other brands.",
+    "Octane numbers in the BOOST and SHOT tables are as supplied: say \"up to\", never promise a number.",
+    "Always mention safety for OCTA-X and OCTA-M (flammable; methanol is toxic).",
+    "No prices in posts: prices change, send people to the website.",
+    "No customer names, number plates or addresses without permission.",
+    "Never share passwords, codes or bank details in DMs or WhatsApp."
+  ]
+}

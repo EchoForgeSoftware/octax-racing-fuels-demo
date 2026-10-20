@@ -31,7 +31,7 @@ async function walk(dir) {
     const robots = /name="robots" content="([^"]+)"/.exec(html)?.[1] || "";
     const canonical = /rel="canonical" href="([^"]+)"/.exec(html)?.[1];
     const notFound = /(?:\\|\/)404(?:\.html|(?:\\|\/)index.html)$/.test(path);
-    const privatePage = /(?:\\|\/)(?:admin|account|cart|checkout)(?:\\|\/)/.test(path);
+    const privatePage = /(?:\\|\/)(?:admin|account|cart|checkout|media)(?:\\|\/)/.test(path);
     if (!INDEXABLE || privatePage || notFound) assert.match(robots, /noindex/, `Page must remain noindex: ${path}`);
     if (!notFound) {
       assert.ok(canonical, `Missing canonical: ${path}`);
@@ -59,7 +59,7 @@ async function walk(dir) {
 }
 await walk(root);
 const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
-assert.doesNotMatch(sitemap, /\/(admin|account|cart|checkout)\//);
+assert.doesNotMatch(sitemap, /\/(admin|account|cart|checkout|media)\//);
 for (const [, url] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) assert.ok(canonicalUrls.has(url), `Sitemap URL lacks a matching page: ${url}`);
 assert.equal(products, 4, "product pages with a website price (OCTA-X 95% is priced in the back office)");
 const agents = readFileSync(join(root,"agents/index.html"),"utf8");

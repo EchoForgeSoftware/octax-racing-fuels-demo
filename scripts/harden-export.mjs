@@ -20,7 +20,7 @@ function walk(directory) {
 walk(out);
 const rules = ["/*", ...Object.entries(securityHeaders).map(([name, value]) => `  ${name}: ${value}`)];
 if (!INDEXABLE) rules.push("  X-Robots-Tag: noindex, nofollow");
-for (const route of ["admin", "account", "cart", "checkout"]) {
+for (const route of ["admin", "account", "cart", "checkout", "media"]) {
   for (const path of [`${BASE_PATH}/${route}`, `${BASE_PATH}/${route}/*`]) {
     rules.push("", path, "  Cache-Control: no-store", "  X-Robots-Tag: noindex, nofollow", "  Referrer-Policy: no-referrer");
   }

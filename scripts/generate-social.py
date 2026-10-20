@@ -3,7 +3,8 @@
 For every product with a brochure (src/data/brochures.json): a square
 1080 x 1080 feed post and a portrait 1080 x 1350 post, plus one square
 "the range" post. Uses the website product art (public/products) and the
-brand colours. Output goes to output/social (not committed); run manually
+brand colours. Output goes to output/social and public/media (the team's
+unlisted /media/ page); run manually
 with the codex Python (Pillow).
 """
 from pathlib import Path
@@ -13,7 +14,9 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parent.parent
 DATA = json.loads((ROOT / 'src/data/brochures.json').read_text(encoding='utf-8'))
 OUT = ROOT / 'output/social'
-OUT.mkdir(parents=True, exist_ok=True)
+SITE = ROOT / 'public/media'
+for folder in (OUT, SITE):
+    folder.mkdir(parents=True, exist_ok=True)
 
 INK, PAPER, LIME, FLARE, MUTED = '#191817', '#f2efe6', '#c6f24e', '#d52200', '#625f56'
 FONTS = Path('C:/Windows/Fonts')
@@ -130,4 +133,7 @@ def range_post():
 for b in DATA:
     square(b); portrait(b)
 range_post()
+import shutil
+for p in OUT.glob('*.png'):
+    shutil.copyfile(p, SITE / p.name)
 print('\n'.join(sorted(p.name for p in OUT.glob('*.png'))))
