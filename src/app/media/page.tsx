@@ -15,7 +15,7 @@ export default function MediaPage() {
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <p className="kicker text-flare">For the OCTA team</p>
       <h1 className="mt-3 font-display text-[clamp(2.2rem,8vw,4rem)] leading-none">Social media kit</h1>
-      <p className="mt-3 text-sm text-ink-soft">Everything for Instagram and Facebook in one place. Open this page on your phone.</p>
+      <p className="mt-3 text-sm text-ink-soft">Follow the steps from top to bottom. Steps 1 to 3 you only do once.</p>
       <div className="mt-8"><MediaKit /></div>
     </div>
   );
