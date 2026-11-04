@@ -73,8 +73,39 @@ export function profileErrors(p: CustomerProfile, contact: { name: string; email
 
 /** Emails allowed to sign in on this customer's account (contact, website login and authorised buyers). */
 export function accountEmails(client: Pick<Client, "email" | "linkedEmail"> & { profile?: CustomerProfile }): string[] {
-  const list = [client.linkedEmail, ...(client.profile?.portalUsers.map((u) => u.email) ?? [])];
-  return [...new Set(list.map((e) => e.trim().toLowerCase()).filter((e) => EMAIL.test(e)))];
+  const users = Array.isArray(client.profile?.portalUsers) ? client.profile!.portalUsers : [];
+  const list = [client.linkedEmail, ...users.map((u) => u?.email)];
+  return [...new Set(list.filter((e): e is string => typeof e === "string").map((e) => e.trim().toLowerCase()).filter((e) => EMAIL.test(e)))];
+}
+
+/**
+ * A customer profile sent by the website, rebuilt from the known fields as
+ * trimmed strings (anything else is dropped). The office block is for staff
+ * only, so it always starts empty. Returns undefined for anything not an object.
+ */
+export function cleanProfile(raw: unknown): CustomerProfile | undefined {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+  const r = raw as Record<string, unknown>;
+  const s = (v: unknown, max = 200) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+  const obj = (v: unknown) => (v && typeof v === "object" && !Array.isArray(v) ? v as Record<string, unknown> : {});
+  const address = (v: unknown): Address => { const a = obj(v); return { street: s(a.street), suburb: s(a.suburb), city: s(a.city), postcode: s(a.postcode, 20), province: s(a.province, 40) }; };
+  const types: CustomerProfile["customerType"][] = ["company", "sole", "individual"];
+  const contacts: CustomerProfile["preferredContact"][] = ["", "email", "whatsapp", "call"];
+  const portalUsers = (Array.isArray(r.portalUsers) ? r.portalUsers : []).slice(0, 5)
+    .map((u) => { const x = obj(u); return { name: s(x.name), email: s(x.email, 254).toLowerCase(), mobile: s(x.mobile, 30) }; })
+    .filter((u) => EMAIL.test(u.email));
+  const d = r.declaration ? obj(r.declaration) : null;
+  const signature = d && typeof d.signature === "string" && d.signature.length < 45000 && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(d.signature) ? d.signature : null;
+  return {
+    customerType: types.includes(r.customerType as CustomerProfile["customerType"]) ? r.customerType as CustomerProfile["customerType"] : "company",
+    registeredName: s(r.registeredName), tradingName: s(r.tradingName), registrationNumber: s(r.registrationNumber, 40), industry: s(r.industry),
+    contactPosition: s(r.contactPosition), mobile: s(r.mobile, 30), landline: s(r.landline, 30),
+    preferredContact: contacts.includes(r.preferredContact as CustomerProfile["preferredContact"]) ? r.preferredContact as CustomerProfile["preferredContact"] : "",
+    delivery: address(r.delivery), billing: r.billing ? address(r.billing) : null, portalUsers,
+    heardAbout: s(r.heardAbout), monthlyVolume: s(r.monthlyVolume), accountNotes: s(r.accountNotes, 1000),
+    declaration: d ? { name: s(d.name), capacity: s(d.capacity), place: s(d.place), date: s(d.date, 20), signature } : null,
+    office: emptyProfile().office,
+  };
 }
 
 const addr = (a: Address | null) => (a ? [a.street, a.suburb, a.city, a.postcode, a.province].filter((x) => x.trim()).join(", ") : "");

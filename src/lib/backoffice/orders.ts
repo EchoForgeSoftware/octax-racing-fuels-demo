@@ -54,6 +54,8 @@ export type WebsiteOrder = {
   deliveryMethod?: DeliveryMethod;
   /** Courier on request: the courier is quoted and added to the invoice after the order. */
   courierQuote?: boolean;
+  /** The signed-in buyer's confirmed email, set by the server (never taken from the request). */
+  verifiedEmail?: string | null;
 };
 
 const text = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -63,21 +65,30 @@ export function recordWebsiteOrder(d: BackofficeData, o: WebsiteOrder, env: Env)
   const existing = d.documents.find((x) => x.kind === "invoice" && x.reference === o.ref);
   if (existing) return existing.number;
   const email = text(o.customer.email, 254).toLowerCase();
+  const verified = text(o.verifiedEmail, 254).toLowerCase();
   const company = o.orderAs === "company";
   const save = company || o.saveCustomer === true || !!o.profile;
-  let client = customerClient(d, email) ?? d.clients.find((c) => c.email.toLowerCase() === email && !!email);
-  if (save) {
+  // Only a buyer signed in with one of a client's own (confirmed) emails may order on, or change, that client.
+  // An order that merely quotes an existing client's email goes to Website guests, with a note for staff.
+  let client = verified ? customerClient(d, verified) : undefined;
+  const lookalike = client ? undefined : customerClient(d, email) ?? d.clients.find((c) => c.email.toLowerCase() === email && !!email);
+  // Authorised buyers already linked to another client are left out (staff can add them by hand).
+  const ownBuyers = (self?: Client) => o.profile
+    ? { ...o.profile, portalUsers: o.profile.portalUsers.filter((u) => !d.clients.some((c) => c !== self && accountEmails(c).includes(u.email))) }
+    : undefined;
+  if (save && !lookalike) {
     const fields = {
       name: text(o.customer.name, 200), email, phone: text(o.customer.phone, 40), vat: text(o.customer.vat, 20),
       company: company ? text(o.customer.company, 200) : client?.company ?? "",
       address: text(o.customer.address, 500), city: text(o.customer.city, 120),
     };
-    if (client) Object.assign(client, fields, o.profile ? { profile: o.profile } : {});
+    if (client) { const profile = ownBuyers(client); Object.assign(client, fields, profile ? { profile } : {}); }
     else {
+      const profile = ownBuyers();
       client = {
         id: env.uid("c"), type: "website", ...fields,
         notes: company ? `Company order from the website${o.registration ? ` · Reg. ${text(o.registration, 40)}` : ""}.` : "Saved from website checkout.",
-        tier: "retail", prices: {}, linkedEmail: email, createdAt: env.today, repId: null, cash: false, ...(o.profile ? { profile: o.profile } : {}),
+        tier: "retail", prices: {}, linkedEmail: email, createdAt: env.today, repId: null, cash: false, ...(profile ? { profile } : {}),
       };
       d.clients.push(client);
     }
@@ -100,6 +111,7 @@ export function recordWebsiteOrder(d: BackofficeData, o: WebsiteOrder, env: Env)
       `Website order · ${o.method === "ozow" ? "Ozow" : "EFT"} · awaiting payment.`,
       o.deliveryMethod ? `${DELIVERY_NAME[o.deliveryMethod]}${o.courierQuote ? ": SEND THE CUSTOMER A COURIER QUOTE and add it to this invoice" : ""}.` : "",
       guest ? `Customer: ${text(c.name, 200)}, ${text(c.email, 254)}, ${text(c.phone, 40)}.` : "",
+      lookalike ? `Same email as client ${text(lookalike.company || lookalike.name, 200)} (${lookalike.id}), but the buyer was not signed in as them: check before moving this order to that client.` : "",
       `Deliver to: ${text(c.address, 500)}, ${text(c.city, 120)} ${text(c.postcode, 20)}.`,
     ].filter(Boolean).join(" "),
     reference: o.ref, quoteState: "accepted", linkedId: null, cancelled: false, payments: [], createdAt: env.today, createdBy: "Website",

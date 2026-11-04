@@ -86,6 +86,7 @@ Deno.serve(async (request: Request) => {
       items: quote.items.map(({ sku, name, size, price, qty }) => ({ sku, name, size, price, qty })),
       orderAs: body.orderAs === "company" ? "company" : "personal", saveCustomer: body.saveCustomer === true,
       registration: typeof body.registration === "string" ? body.registration.slice(0, 40) : "",
+      verifiedEmail: userEmail,
       ...(delivery?.ok ? { deliveryMethod: delivery.method } : {}) });
     let redirectUrl = payment.redirect_url;
     if (!redirectUrl) {

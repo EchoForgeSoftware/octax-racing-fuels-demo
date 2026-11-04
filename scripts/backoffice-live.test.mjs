@@ -220,6 +220,25 @@ test("website EFT orders are priced from the live back office and land as unpaid
   // A signed-in customer gets their agreed price.
   const own=await place("customer",{ref:"OCTA-ABCDEF654321",items:[{sku:"OCTA-M-25",qty:1}],expectedTotal:1,saveCustomer:true});
   assert.equal(own.status,409);
+  // Quoting an existing client's email without being signed in as them changes nothing on that client.
+  const before=(await call("zuan",{op:"load"})).body.data.clients.find(c=>c.id==="c-a");
+  const takeover=await place(null,{ref:"OCTA-0000000000A1",saveCustomer:true,orderAs:"company",customer:{...customer,name:"Mallory",company:"Evil Co",address:"9 Fake St"},
+    profile:{customerType:"company",portalUsers:[{name:"Mallory",email:"mallory@evil.test",mobile:""}],office:{accountNumber:"X",notes:"approved"}}});
+  assert.equal(takeover.status,200);
+  const after=(await call("zuan",{op:"load"})).body.data;
+  assert.deepEqual(after.clients.find(c=>c.id==="c-a"),before,"the existing client is untouched");
+  assert.ok(!after.clients.some(c=>JSON.stringify(c).includes("mallory@evil.test")),"no client lists the attacker as an authorised buyer");
+  const parked=after.documents.find(d=>d.reference==="OCTA-0000000000A1");
+  assert.equal(parked.clientId,"c-web-guests");assert.match(parked.notes,/Same email as client .*c-a.*not signed in/);
+  // A malformed profile is rebuilt, so it can't break later sign-ins.
+  assert.equal((await place(null,{ref:"OCTA-0000000000A2",customer:{...customer,email:"new@example.test"},profile:{portalUsers:"x"}})).status,200);
+  assert.equal((await call("customer",{op:"public"})).status,200);
+  // Signed in with the client's own email, the order lands on that client.
+  const mine=await place("customer",{ref:"OCTA-0000000000A3",items:[{sku:"OCTA-BOOST-5",qty:2}]});
+  assert.equal(mine.status,200);
+  assert.equal((await call("zuan",{op:"load"})).body.data.documents.find(d=>d.reference==="OCTA-0000000000A3").clientId,"c-a");
+  // The public shop view carries no commission data.
+  assert.ok((await call(null,{op:"public"})).body.catalogue.every(i=>i.repShares===undefined));
 });
 
 test("a confirmed online payment marks the website invoice paid once",async()=>{

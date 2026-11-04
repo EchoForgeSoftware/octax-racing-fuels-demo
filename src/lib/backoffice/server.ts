@@ -7,7 +7,7 @@
 // tested in Node (scripts/backoffice-live.test.mjs).
 import { ACTION_NAMES, ActionError, runAction, type ActionName, type Env } from "./actions";
 import { priceFor } from "./calc";
-import { accountEmails } from "./customerForm";
+import { accountEmails, cleanProfile } from "./customerForm";
 import type { Role, User } from "./roles";
 import { scopeBackoffice } from "./scope";
 import { isSoldOut, stockLevels } from "./stock";
@@ -112,7 +112,8 @@ export async function placeOrder(body: unknown, user: AuthUser | null, store: St
       items: quote.items.map(({ sku, name, size, price, qty }) => ({ sku, name, size, price, qty })),
       orderAs: req.orderAs === "company" ? "company" : "personal", saveCustomer: req.saveCustomer === true,
       registration: typeof req.registration === "string" ? req.registration.slice(0, 40) : "",
-      profile: req.profile && typeof req.profile === "object" && JSON.stringify(req.profile).length < 50000 ? req.profile as WebsiteOrder["profile"] : undefined,
+      profile: req.profile && typeof req.profile === "object" && JSON.stringify(req.profile).length < 50000 ? cleanProfile(req.profile) : undefined,
+      verifiedEmail: user?.emailConfirmed ? user.email ?? null : null,
       deliveryMethod: delivery.method, courierQuote: delivery.quoteLater,
     };
     const collection = delivery.method === "collect" ? { address: data!.settings.deliveryRules?.collection?.address ?? "", hours: data!.settings.deliveryRules?.collection?.hours ?? "" } : null;
@@ -221,7 +222,9 @@ function publicView(data: BackofficeData | null, user: AuthUser | null, today: s
   if (!data) return { ready: false };
   const levels = data.catalogue.some((i) => i.stock === "auto") ? stockLevels(data, today) : [];
   const catalogue: CatalogueItem[] = data.catalogue.map((i) => ({
-    ...i, cost: null, agent: null, bulk: null, soldOut: isSoldOut(i, levels),
+    ...i, cost: null, agent: null, bulk: null, soldOut: isSoldOut(i, levels), repShares: undefined,
+    // Switched off: only what the shop needs to hide it.
+    ...(i.active ? {} : { retail: null, short: "", description: "", pack: undefined }),
     costing: i.costing ? { purityEnabled: i.costing.purityEnabled, purity: i.costing.purity, litres: null, lines: [], useAsCost: false } : undefined,
   }));
   const email = user?.emailConfirmed ? user.email?.toLowerCase() : null;
