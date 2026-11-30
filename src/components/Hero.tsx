@@ -7,6 +7,8 @@ import { Magnetic } from "./anim/Magnetic";
 import { ProductShot } from "./pack/ProductShot";
 import { getProduct } from "@/lib/products";
 import { useOnWebsite } from "./Available";
+import { WhatsAppIcon, whatsAppHref } from "./WhatsAppButton";
+import { hasContactPhone } from "@/lib/site";
 
 // The hero entrance plays for everyone (the site owner asked for it to be visible
 // on load); it is kept smooth and non-looping. Only the ambient pointer tilt is a
@@ -145,13 +147,19 @@ export function Hero() {
           <div className="mt-9 flex flex-wrap items-center gap-4">
             <div data-cta>
               <Magnetic>
-                <Link href="/shop/" className="inline-block border-2 border-ink bg-flare px-7 py-3.5 font-display uppercase text-paper transition-colors hover:bg-ink">
-                  Shop OCTA
+                <Link href={hero ? `/shop/${hero.slug}/` : "/shop/"} className="inline-block border-2 border-ink bg-flare px-7 py-3.5 font-display uppercase text-paper transition-colors hover:bg-ink">
+                  {hero ? `Order ${hero.name.split(" ")[0]}` : "Shop OCTA"}
                 </Link>
               </Magnetic>
             </div>
-            <Link data-cta href="/information/" className="kicker border-b-2 border-ink pb-1 text-ink transition-colors hover:text-flare">
-              Product guide &rarr;
+            {hasContactPhone && (
+              <a data-cta href={whatsAppHref("Hi OCTA, I'd like to place an order.")} target="_blank" rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 border-2 border-ink bg-[#25D366] px-5 py-3.5 font-display uppercase text-ink transition-colors hover:bg-ink hover:text-[#25D366]">
+                <WhatsAppIcon size={20} /> WhatsApp us
+              </a>
+            )}
+            <Link data-cta href="#products" className="kicker border-b-2 border-ink pb-1 text-ink transition-colors hover:text-flare">
+              All fuels &darr;
             </Link>
           </div>
         </div>

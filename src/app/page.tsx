@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import { Hero } from "@/components/Hero";
 import { Reveal } from "@/components/anim/Reveal";
 import { Marquee } from "@/components/anim/Marquee";
-import { ProductCard } from "@/components/ProductCard";
-import { categories, featuredProducts, productsInCategory } from "@/lib/products";
+import { HomeProducts } from "@/components/HomeProducts";
+import { categories, productsInCategory } from "@/lib/products";
 import { buildMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = {
@@ -25,15 +25,27 @@ const props = [
   { n: "01", h: "Fresh by batch", b: "Every pack is marked with a manufacture date and batch number so we can guarantee freshness and consistent quality. No old stock leaves despatch." },
   { n: "02", h: "Performance-grade purity", b: "OCTA-X is high-purity ethanol and OCTA-M is 99.9% methanol. What goes in the can is what your engine expects." },
   { n: "03", h: "Ready-to-use sizes", b: "OCTA-X and OCTA-M in 25 L and 210 L, OCTA-BOOST in 5 L, OCTA-SHOT and OCTA-TORQUE in 500 mL: buy exactly what your build or workshop needs." },
-  { n: "04", h: "Workshop delivery", b: "Order online and we dispatch to your workshop. Courier delivery is typically 24 to 48 hours after dispatch." },
+  { n: "04", h: "Collect or delivery", b: "Collect for free in Boksburg, or we deliver ourselves on bigger orders in the East Rand. Courier anywhere else is quoted on request." },
 ];
 
 export default function HomePage() {
-  const featured = featuredProducts();
-
   return (
     <>
       <Hero />
+
+      {/* The products, right under the hero */}
+      <section id="products" className="scroll-mt-24 border-b-2 border-ink bg-paper-2">
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="kicker text-flare">Order online</p>
+              <h2 className="mt-3 font-display text-[clamp(2rem,6vw,4rem)]">Pick your fuel</h2>
+            </div>
+            <Link href="/shop/" className="kicker border-b-2 border-ink pb-1 hover:text-flare">All products &rarr;</Link>
+          </div>
+          <HomeProducts />
+        </div>
+      </section>
 
       {/* Ticker */}
       <div className="border-b-2 border-ink bg-ink py-3">
@@ -75,23 +87,6 @@ export default function HomePage() {
               </Link>
             </Reveal>
           ))}
-        </div>
-      </section>
-
-      {/* Featured */}
-      <section className="border-y-2 border-ink bg-paper-2">
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
-          <Reveal className="mb-10">
-            <p className="kicker text-flare">On the grid</p>
-            <h2 className="mt-3 font-display text-[clamp(2rem,6vw,4rem)]">Featured fuels</h2>
-          </Reveal>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {featured.map((p) => (
-              <Reveal key={p.slug} self>
-                <ProductCard product={p} />
-              </Reveal>
-            ))}
-          </div>
         </div>
       </section>
 

@@ -7,6 +7,7 @@ import { SiteChrome } from "@/components/SiteChrome";
 import { Footer } from "@/components/Footer";
 import { BackToTop } from "@/components/BackToTop";
 import { CartToast } from "@/components/CartToast";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { JsonLd } from "@/components/JsonLd";
 import { organizationSchema, websiteSchema } from "@/lib/schema";
 import { SITE, SITE_URL, INDEXABLE } from "@/lib/site";
@@ -80,6 +81,7 @@ export default function RootLayout({
           <SiteChrome>
             <Footer />
             <BackToTop />
+            <WhatsAppButton />
             <CartToast />
           </SiteChrome>
         </Providers>

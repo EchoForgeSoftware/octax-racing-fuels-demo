@@ -31,7 +31,7 @@ export function BackToTop() {
       type="button"
       onClick={toTop}
       aria-label="Back to top"
-      className={`fixed bottom-5 right-5 z-40 grid h-12 w-12 place-items-center border-2 border-ink bg-ink text-lime shadow-[4px_4px_0_0_var(--color-lime)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-lime hover:text-ink ${
+      className={`fixed bottom-[5.5rem] right-5 z-40 grid h-12 w-12 place-items-center border-2 border-ink bg-ink text-lime shadow-[4px_4px_0_0_var(--color-lime)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-lime hover:text-ink ${
         show ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"
       }`}
     >
