@@ -68,6 +68,11 @@ export function productSchema(product: Product) {
       itemCondition: "https://schema.org/NewCondition",
       url,
       seller: { "@type": "Organization", name: SITE.name },
+      // Sold in rand to South Africa, prices incl. VAT, so search engines don't show another currency.
+      eligibleRegion: { "@type": "Country", name: "ZA" },
+      priceSpecification: { "@type": "UnitPriceSpecification", price: variant.price!.toFixed(2), priceCurrency: SITE.currency, valueAddedTaxIncluded: true },
+      // Delivery & returns page: no change-of-mind returns (incorrectly supplied stock is exchanged).
+      hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: "ZA", returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted" },
     })),
   };
 }
